@@ -152,7 +152,9 @@ impl Store {
         if let Some(e) = l.iter().find(|e| e.id == id) {
             return (id, e.hash != content);
         }
-        if !self.file(&id, ".txt").exists()
+        // Ohne bekannten Inhalt gibt es nichts zu vergleichen, sonst erbt jeder Plan fremde Messungen
+        if !content.is_empty()
+            && !self.file(&id, ".txt").exists()
             && let Some(e) = l.iter().find(|e| e.hash == content && self.file(&e.id, ".txt").exists())
         {
             let _ = std::fs::copy(self.file(&e.id, ".txt"), self.file(&id, ".txt"));
@@ -275,6 +277,15 @@ mod tests {
         assert_eq!(s.load(&a).factor, 2.0, "Messungen überleben, auch wenn der Plan aus der Liste fällt");
         s.remove("n149");
         assert_eq!(s.list()[0].id, "n148");
+    }
+
+    #[test]
+    fn fremde_messungen_bleiben_draussen() {
+        let s = store("fremd");
+        s.touch(entry("beispielplan", "", ""));
+        s.save("beispielplan", &State { factor: 2.0, ..State::default() }).unwrap();
+        let (id, _) = s.adopt(Path::new("/tmp/neu.dxf"), "");
+        assert_eq!(s.load(&id), State::default());
     }
 
     #[test]

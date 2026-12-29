@@ -11,7 +11,7 @@ use lumen_arch_core::snap::{self, Index, SnapHit, SnapType};
 use lumen_arch_gpu::{Look, Painter, PlanGpu, Target};
 
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::Instant;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -82,6 +82,8 @@ pub struct Plan {
     wheel: f64,
     /// Zeit der Grafikkarte für das letzte Bild in Mikrosekunden.
     pub gpu_time: Arc<AtomicU32>,
+    /// Die Grafikkarte zeichnet noch; ihre Zeit steht noch nicht fest.
+    drawing: Arc<AtomicBool>,
 }
 
 /// Alles, was der Hintergrund für einen Plan vorbereitet.
@@ -131,6 +133,7 @@ impl Plan {
             moved: Instant::now(),
             wheel: 0.0,
             gpu_time: Arc::default(),
+            drawing: Arc::default(),
         };
         p.enter(space);
         p
@@ -391,6 +394,8 @@ impl Plan {
         let g = ui.painter_at(rect);
         let back = if look.dark { Color32::from_rgb(11, 14, 16) } else { Color32::WHITE };
         g.rect_filled(rect, 0.0, back);
+        // Ohne Nachfragen käme die Zeit erst mit dem nächsten Bild an, samt der Pause dazwischen
+        painter.poll();
         if let Some((t, id)) = &self.target {
             // Neu gezeichnet wird nur, wenn sich etwas geändert hat. Ist die Grafik langsam (z. B. Fernzugriff),
             // wandert beim Bewegen zuerst das alte Bild mit und das neue folgt, sobald die Maus kurz ruht.
@@ -403,8 +408,12 @@ impl Plan {
                 }
                 let start = Instant::now();
                 painter.draw(&mut self.gpu, &self.scene, &self.cam, &look, t);
-                let time = self.gpu_time.clone();
-                painter.when_done(move || time.store(start.elapsed().as_micros().min(u32::MAX as u128) as u32, Ordering::Relaxed));
+                let (time, busy) = (self.gpu_time.clone(), self.drawing.clone());
+                busy.store(true, Ordering::Relaxed);
+                painter.when_done(move || {
+                    time.store(start.elapsed().as_micros().min(u32::MAX as u128) as u32, Ordering::Relaxed);
+                    busy.store(false, Ordering::Relaxed);
+                });
                 self.drawn = Some(want);
             } else if wait {
                 ui.ctx().request_repaint_after(std::time::Duration::from_millis(40));
@@ -418,6 +427,9 @@ impl Plan {
                 Rect::from_two_pos(at(a), at(b))
             };
             g.image(*id, place, Rect::from_min_max(Pos2::ZERO, pos2(1.0, 1.0)), Color32::WHITE);
+        }
+        if self.drawing.load(Ordering::Relaxed) {
+            ui.ctx().request_repaint();
         }
         self.overlay(&g, rect, ppp, mode);
     }

@@ -69,6 +69,8 @@ pub struct App {
     rx: Receiver<Msg>,
     pub ctx: Context,
     logo: egui::TextureHandle,
+    /// Titel des Fensters.
+    window: String,
     frames: Option<Vec<Instant>>,
 }
 
@@ -134,6 +136,7 @@ impl App {
             rx,
             ctx: cc.egui_ctx.clone(),
             logo,
+            window: String::new(),
             frames: None,
         };
         for f in files {
@@ -388,7 +391,6 @@ impl App {
             Some(a) if a == i => (!self.tabs.is_empty()).then(|| i.min(self.tabs.len() - 1)),
             a => a,
         };
-        self.ctx.send_viewport_cmd(egui::ViewportCommand::Title("Lumen Arch".into()));
     }
 
     pub fn close_tab(&mut self, id: u64) {
@@ -1126,6 +1128,9 @@ fn load(tab: u64, data: Vec<u8>, e: Entry, state: State, picture: Option<(Pictur
         space.clone_from(l);
         ready = prepare(&file, l, None, painter);
     }
+    if file.warnings > 0 && ready.scene.prims.is_empty() && ready.scene.image_box.is_none() {
+        return Err("Die Datei ist beschädigt oder unvollständig, es liess sich nichts daraus lesen. Vielleicht wurde sie nicht fertig kopiert oder heruntergeladen.".into());
+    }
     store.touch(e.clone());
     let plan = Box::new(Plan::new(e.id, e.kind, Arc::new(file), dxf, state, space, ready));
     Ok(Msg::Opened { tab, plan, note })
@@ -1248,7 +1253,8 @@ impl eframe::App for App {
         self.receive();
         self.keys(frame);
         let title = if self.active.is_some() { format!("{} – Lumen Arch", self.title()) } else { "Lumen Arch".into() };
-        if ctx.input(|i| i.viewport().title.as_ref() != Some(&title)) {
+        if self.window != title {
+            self.window.clone_from(&title);
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title));
         }
         let bar = |m: Margin| Frame::new().fill(BG).inner_margin(m);

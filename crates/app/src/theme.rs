@@ -41,6 +41,15 @@ pub fn setup(ctx: &egui::Context) {
     add("mono", FontFamily::Monospace, 400.0, 100.0);
     add("medium", FontFamily::Name("medium".into()), 560.0, 100.0);
     add("wide", FontFamily::Name("wide".into()), 700.0, 115.0);
+    // Zeichen, die Roboto Flex nicht hat (z. B. in Dateinamen), kommen von Windows
+    if let Some(dir) = std::env::var_os("WINDIR") {
+        for n in ["segoeui.ttf", "seguisym.ttf", "msyh.ttc", "malgun.ttf"] {
+            if let Ok(d) = std::fs::read(std::path::Path::new(&dir).join("Fonts").join(n)) {
+                f.font_data.insert(n.into(), Arc::new(FontData::from_owned(d)));
+                f.families.values_mut().for_each(|l| l.push(n.into()));
+            }
+        }
+    }
     ctx.set_fonts(f);
     ctx.set_theme(egui::Theme::Dark);
     ctx.all_styles_mut(|s| {

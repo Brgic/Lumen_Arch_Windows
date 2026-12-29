@@ -479,6 +479,11 @@ impl Painter {
         self.queue.on_submitted_work_done(f);
     }
 
+    /// Fragt nach, ohne zu warten; meldet Fertiges an [`Self::when_done`].
+    pub fn poll(&self) {
+        let _ = self.device.poll(wgpu::PollType::Poll);
+    }
+
     /// Wartet, bis die Grafikkarte fertig ist.
     pub fn wait(&self) {
         let _ = self.device.poll(wgpu::PollType::wait_indefinitely());
