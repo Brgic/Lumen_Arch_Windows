@@ -3,6 +3,8 @@ name: Windows
 on:
   push:
     branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 
 permissions:
@@ -34,7 +36,7 @@ jobs:
         run: |
           cargo build --release --locked -p lumen-arch -p check
           ls -la target/release/*.exe
-      - run: pip install pefile pyautogui psutil pillow pyperclip pywinauto
+      - run: pip install pefile pyautogui psutil pillow pyperclip pywinauto ezdxf reportlab
       - name: Kein Netzwerkcode in der .exe
         run: python tests/windows/netz.py target/release/LumenArch.exe
       - uses: actions/upload-artifact@v4
@@ -53,6 +55,7 @@ jobs:
       - name: Programm bedienen
         run: |
           cp third_party/ACadSharp/samples/sample_AC1032.dwg daten/
+          python tests/windows/plan_pdf.py crates/core/src/demo.dxf "daten/Wohnung 1-50.pdf"
           python -c "from PIL import Image,ImageDraw as D; i=Image.new('RGB',(2480,1754),'white'); d=D.Draw(i); [d.rectangle((300+k*9,300+k*9,2100-k*9,1300-k*9),outline='black') for k in (0,1)]; d.text((400,1400),'Scan',fill='black'); i.save('daten/scan.pdf',resolution=212)"
           set +e
           python tests/windows/bedienen.py target/release/LumenArch.exe target/release/check.exe daten bilder 2>&1 | tee bilder.txt
@@ -67,3 +70,12 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pruefbilder
       - name: Ergebnis
         run: test "$code" = 0
+      # Ein Tag wie v1.0 veröffentlicht die geprüfte .exe; der Text steht in docs/release-<tag>.md
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release && cp target/release/LumenArch.exe LIZENZEN.txt release/
+          cd release && sha256sum LumenArch.exe | tee LumenArch.exe.sha256 && cd ..
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "Lumen Arch ${GITHUB_REF_NAME#v}" --notes-file "docs/release-$GITHUB_REF_NAME.md"

@@ -361,7 +361,7 @@ dependencies = [
 
 [[package]]
 name = "check"
-version = "1.0.1"
+version = "1.0.0"
 dependencies = [
  "lumen-arch-core",
  "lumen-arch-gpu",
@@ -1454,7 +1454,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "lumen-arch"
-version = "1.0.1"
+version = "1.0.0"
 dependencies = [
  "eframe",
  "lumen-arch-core",
@@ -1467,7 +1467,7 @@ dependencies = [
 
 [[package]]
 name = "lumen-arch-core"
-version = "1.0.1"
+version = "1.0.0"
 dependencies = [
  "acadrust",
  "hayro",
@@ -1477,7 +1477,7 @@ dependencies = [
 
 [[package]]
 name = "lumen-arch-gpu"
-version = "1.0.1"
+version = "1.0.0"
 dependencies = [
  "bytemuck",
  "lumen-arch-core",

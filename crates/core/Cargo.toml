@@ -3,7 +3,6 @@ name = "lumen-arch-core"
 description = "Rechenkern von Lumen Arch: Lesen, Umwandeln, Fang und Messen, ohne Oberfläche"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
 publish = false
 
 [dependencies]
