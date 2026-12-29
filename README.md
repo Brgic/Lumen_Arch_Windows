@@ -1,13 +1,22 @@
-# Lumen Arch für Windows
+<p align="center"><img src="assets/logo.png" width="96" alt="Logo von Lumen Arch"></p>
+<h1 align="center">Lumen Arch für Windows</h1>
+<p align="center">Pläne öffnen und messen: DWG, DXF und PDF. Schnell, offline, ohne Installation.</p>
+<p align="center"><a href="https://github.com/Brgic/Lumen_Arch_Windows/releases/latest"><b>LumenArch.exe herunterladen</b></a></p>
 
-Programm zum Öffnen und Messen von Plänen: **DWG**, **DXF** und **PDF**. Windows-Schwester der Android-App [Lumen Arch](https://github.com/Brgic/Lumen_Arch), in reinem Rust, gezeichnet über die Grafikkarte.
+![Grundriss mit gemessener Distanz, Fläche, Winkel und Kette](docs/bilder/messungen.png)
 
-Eine einzelne Datei, `LumenArch.exe`, ohne Installation. Ab Windows 10 (64 Bit).
+Windows-Schwester der Android-App [Lumen Arch](https://github.com/Brgic/Lumen_Arch), in reinem Rust, gezeichnet über die Grafikkarte.
+
+## Starten
+
+1. [`LumenArch.exe`](https://github.com/Brgic/Lumen_Arch_Windows/releases/latest) herunterladen (Windows 10 oder 11, 64 Bit) und öffnen. Eine Installation gibt es nicht.
+2. Die Datei ist nicht signiert. Fragt Windows nach, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
+3. Einen Plan ins Fenster ziehen oder mit dem Beispielplan ausprobieren.
 
 ## Was es kann
 
 - **DWG und DXF lesen**, von R12 bis AutoCAD 2018 und neuer, samt Blöcken, Bemassungen, Schraffuren, Texten, Tabellen, Führungslinien und Layouts mit Ansichtsfenstern
-- **PDF in DXF umwandeln** und sofort öffnen: Linien, Kreise und Bögen werden zu echten CAD-Objekten, Texte bleiben Texte, CAD-Ebenen im PDF werden übernommen. Der Massstab wird im Plan gesucht („M 1:50“) und vorgeschlagen.
+- **PDF in DXF umwandeln** und sofort öffnen: Linien, Kreise und Bögen werden zu echten CAD-Objekten, Texte bleiben Texte (ausser das PDF nennt die Buchstaben nicht, dann werden sie als Umriss gezeichnet), CAD-Ebenen im PDF werden übernommen. Der Massstab wird im Plan gesucht („M 1:50“) und vorgeschlagen.
 - **Gescannte PDFs** als Bild hinterlegen
 - **Messen**: Distanz, Kette, Fläche mit Umfang, Winkel; ein Klick auf ein Objekt zeigt Länge, Radius, Fläche und Ebene
 - **Punktfang** auf Ecken, Mitten, Zentren, Quadranten und Schnittpunkte; auf Wunsch nur waagrecht/senkrecht
@@ -15,6 +24,26 @@ Eine einzelne Datei, `LumenArch.exe`, ohne Installation. Ab Windows 10 (64 Bit).
 - Mehrere Pläne in Reitern, Ebenen ein- und ausblenden, heller oder dunkler Hintergrund
 - Messungen bleiben beim Plan gespeichert und lassen sich als Text kopieren
 - Als DXF speichern
+
+## Bilder
+
+| | |
+|---|---|
+| ![Kreis angeklickt, unten Radius, Umfang und Fläche](docs/bilder/objekt.png) | ![Liste der Ebenen, die Möbel sind ausgeblendet](docs/bilder/ebenen.png) |
+| **Objekt anklicken:** Radius, Umfang, Fläche und Ebene | **Ebenen** ein- und ausblenden |
+| ![Fenster zum Umwandeln mit Vorschau und Massstab 1:50](docs/bilder/pdf-umwandeln.png) | ![Der umgewandelte Plan](docs/bilder/pdf-als-dxf.png) |
+| **PDF öffnen:** Der Massstab wird im Plan gefunden | **Als DXF:** Linien, Bögen und Texte sind echte Objekte |
+| ![Derselbe Plan auf weissem Grund](docs/bilder/hell.png) | ![Türe und Tisch stark vergrössert](docs/bilder/zoom.png) |
+| **Heller Hintergrund** auf Wunsch | **Scharf** bei jedem Zoom |
+
+## Tempo
+
+| Plan | Gerät | Ergebnis |
+|---|---|---|
+| Elektroplan aus PDF, 26'000 Elemente | Laptop, Intel Iris Plus | ganzer Plan 77, 5-fach gezoomt 175 Bilder/s |
+| DXF mit 300'000 Linien, 19 MB | GitHub-Rechner | in rund 1.1 s gelesen und aufgebaut |
+
+Den eigenen Plan misst das Programm unter Menü → „Über diese Datei“ → „Tempo messen“.
 
 ## Bedienung
 
@@ -36,7 +65,6 @@ Eine einzelne Datei, `LumenArch.exe`, ohne Installation. Ab Windows 10 (64 Bit).
 - 3D-Körper (ACIS), eingebettete Bilder und externe Referenzen werden nicht gezeichnet. Was fehlt, steht unter „Über diese Datei“.
 - Schriften werden durch Roboto Flex ersetzt.
 - Fehlt in der Datei die Einheit, wird sie aus der Plangrösse geschätzt und orange angezeigt.
-- Die `.exe` ist nicht signiert. Windows fragt beim ersten Start nach („Weitere Informationen“, dann „Trotzdem ausführen“).
 
 ## Privatsphäre
 
@@ -59,5 +87,7 @@ cargo test --release -p lumen-arch-core
 cargo build --release -p lumen-arch                       # target/release/LumenArch.exe
 cargo run --release -p check -- tempo plan.dxf  # Bilder pro Sekunde
 ```
+
+Ein Tag wie `v1.0` baut, prüft und veröffentlicht ein Release; der Text dazu steht in `docs/release-v1.0.md`.
 
 Lizenzen der verwendeten Bibliotheken: `LIZENZEN.txt`. Schrift: Roboto Flex (SIL Open Font License).
