@@ -115,7 +115,8 @@ pub fn convert(data: &Bytes, page: usize, scale: f64, password: &str, cancel: &d
         }
         o.path(p);
     }
-    for l in lines(&c.letters) {
+    let text: Vec<Letter> = c.letters.into_iter().filter(|l| !l.drawn).collect();
+    for l in lines(&text) {
         o.text(&l);
     }
     Ok(o.doc)
@@ -135,6 +136,11 @@ pub fn render(data: &Bytes, page: usize, password: &str, long_side: u32) -> Resu
     Ok((w, h, px.data().iter().flat_map(|c| [c.r, c.g, c.b, 255]).collect()))
 }
 
+/// Brauchbarer Text? Steuerzeichen, Ersatzzeichen und private Bereiche sagen nicht, was dasteht.
+fn readable(t: &str) -> bool {
+    !t.is_empty() && !t.chars().any(|c| (c.is_control() && !c.is_whitespace()) || matches!(c, '\u{e000}'..='\u{f8ff}' | '\u{fff0}'..='\u{ffff}'))
+}
+
 // ------------------------------------------------------------------ Seite einsammeln
 
 struct Raw {
@@ -151,6 +157,8 @@ struct Letter {
     size: f64,
     color: u32,
     layer: Option<Rc<str>>,
+    /// Steht schon als Umriss in der Zeichnung und dient nur noch der Suche nach dem Massstab.
+    drawn: bool,
 }
 
 struct Collector<'c> {
@@ -289,6 +297,8 @@ impl<'a> Device<'a> for Collector<'_> {
         }
         let color = rgb(&props.paint);
         let layer = self.layer();
+        let mut found = Vec::new();
+        let mut unknown = false;
         for g in run.glyphs() {
             let t = props.transform * g.transform();
             let advance = match &**g {
@@ -298,11 +308,8 @@ impl<'a> Device<'a> for Collector<'_> {
             let text = match g.as_unicode() {
                 Some(BfString::Char(c)) => c.to_string(),
                 Some(BfString::String(s)) => s,
-                None => continue,
+                None => String::new(),
             };
-            if text.is_empty() || text.starts_with('\0') {
-                continue;
-            }
             let [a, b, c, d, e, f] = t.as_coeffs();
             let start = p2(e, f);
             let end = start + p2(a, b) * advance.unwrap_or(500.0) as f64;
@@ -310,7 +317,26 @@ impl<'a> Device<'a> for Collector<'_> {
             if !(size > 0.0) || !start.ok() || !end.ok() || !self.visible(&Box2::around(start, size)) {
                 continue;
             }
-            self.letters.push(Letter { text, start, end, size, color, layer: layer.clone() });
+            let known = readable(&text);
+            unknown |= !known && !matches!(&**g, Glyph::Outline(o) if o.outline().is_empty());
+            found.push((g, t, known.then_some(Letter { text, start, end, size, color, layer: layer.clone(), drawn: false })));
+        }
+        // Sagt das PDF bei einem Zeichen nicht, welches es ist, kommt das ganze Wort als Umriss in die Zeichnung.
+        // Sonst fehlten Buchstaben, ohne dass man es merkt.
+        for (g, t, letter) in found {
+            if unknown && self.keep {
+                match &**g {
+                    Glyph::Outline(o) => {
+                        let shapes = outlines(&(t * o.outline()));
+                        if !shapes.is_empty() {
+                            let layer = layer.clone().or_else(|| Some("PDF Text".into()));
+                            self.paths.push(Raw { shapes, fill: Some(color), stroke: None, layer });
+                        }
+                    }
+                    Glyph::Type3(o) => o.interpret(self, props.transform, g.transform(), &props.paint),
+                }
+            }
+            self.letters.extend(letter.map(|l| Letter { drawn: unknown, ..l }));
         }
     }
 

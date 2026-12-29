@@ -434,3 +434,14 @@ fn beschaedigte_dateien() {
     }
 
 }
+
+/// Im PDF fehlt bei R V K H D N P C die Angabe, welches Zeichen es ist. Früher wurde aus BORAVAK still „BO A A“.
+#[test]
+fn pdf_ohne_zeichenangabe() {
+    let data = Shared::new(include_bytes!("buchstaben.pdf").to_vec());
+    let s = CadFile::from_doc(pdf::convert(&data, 1, 100.0, "", &|| false).unwrap()).scene(None);
+    let texts: Vec<_> = s.prims.iter().filter_map(|p| p.text.as_deref()).collect();
+    assert_eq!(texts, ["SOBA", "M 1:100"], "vollständig lesbare Wörter bleiben Text");
+    let shapes = s.prims.iter().filter(|p| p.kind == Kind::Fill).count();
+    assert_eq!(shapes, "BORAVAKHODNIKKUPAONICA".len(), "jeder andere Buchstabe ist als Umriss da");
+}
