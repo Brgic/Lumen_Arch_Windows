@@ -57,10 +57,11 @@ jobs:
           set +e
           python tests/windows/bedienen.py target/release/LumenArch.exe target/release/check.exe daten bilder 2>&1 | tee bilder.txt
           echo "code=${PIPESTATUS[0]}" >> $GITHUB_ENV
+      # Bilder und .exe des letzten Laufs liegen im Zweig „pruefbilder“ (immer nur ein Stand)
       - name: Bilder ablegen
         if: always()
         run: |
-          mkdir -p bilder && cp tempo.txt bilder.txt bilder/ || true
+          mkdir -p bilder && cp tempo.txt bilder.txt target/release/LumenArch.exe bilder/ || true
           cd bilder && git init -q -b pruefbilder && git add . 
           git -c user.name=Pruefung -c user.email=noreply@github.com commit -qm "Bilder zu ${GITHUB_SHA:0:7}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pruefbilder
