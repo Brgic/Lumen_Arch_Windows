@@ -78,4 +78,11 @@ jobs:
         run: |
           mkdir -p release && cp target/release/LumenArch.exe LIZENZEN.txt release/
           cd release && sha256sum LumenArch.exe | tee LumenArch.exe.sha256 && cd ..
-          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "Lumen Arch ${GITHUB_REF_NAME#v}" --notes-file "docs/release-$GITHUB_REF_NAME.md"
+          titel="Lumen Arch ${GITHUB_REF_NAME#v}" text="docs/release-$GITHUB_REF_NAME.md"
+          # Wurde das Release auf der Webseite angelegt, kommen Text und Dateien dazu
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$titel" --notes-file "$text"
+          else
+            gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "$titel" --notes-file "$text"
+          fi
