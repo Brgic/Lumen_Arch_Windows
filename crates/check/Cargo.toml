@@ -1,0 +1,13 @@
+[package]
+name = "check"
+description = "Werkzeug zum Vergleichen und Messen"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+lumen-arch-core = { path = "../core" }
+lumen-arch-gpu = { path = "../gpu" }
+png = "0.18"
+pollster = "1"

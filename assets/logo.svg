@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 184"><!-- Lumen-Logo „Lichtspalt“, die Kante des Spalts trägt hier Massstriche -->
+<clipPath id="r"><rect width="184" height="184" rx="40"/></clipPath><g clip-path="url(#r)" fill-rule="evenodd">
+<path fill="#4CC3E0" d="M0,0 H184 V184 H0 Z"/>
+<path fill="#EDEBE7" d="M0,0 H107 V184 H0 Z M73,26 H107 V33 H73 Z M87,47 H107 V54 H87 Z M73,68 H107 V75 H73 Z M87,89 H107 V96 H87 Z M73,110 H107 V117 H73 Z M87,131 H107 V138 H87 Z M73,152 H107 V159 H73 Z"/>
+<path fill="#EDEBE7" d="M128,0 H184 V168 H172.8 Z"/></g></svg>

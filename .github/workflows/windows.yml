@@ -1,0 +1,68 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bauen:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static
+      PYTHONUTF8: 1
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - run: rustup toolchain install stable --profile minimal && rustup default stable && rustc -V
+      - uses: Swatinem/rust-cache@v2
+      - name: Rechenkern prüfen
+        env:
+          LUMEN_TESTDATEIEN: ${{ github.workspace }}/daten
+        run: |
+          mkdir -p daten
+          cargo test --release --locked -p lumen-arch-core -p lumen-arch
+      - name: Bauen
+        run: |
+          cargo build --release --locked -p lumen-arch -p check
+          ls -la target/release/*.exe
+      - run: pip install pefile pyautogui psutil pillow pyperclip pywinauto
+      - name: Kein Netzwerkcode in der .exe
+        run: python tests/windows/netz.py target/release/LumenArch.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LumenArch
+          path: |
+            target/release/LumenArch.exe
+            LIZENZEN.txt
+      - name: Tempo mit 300'000 Linien
+        run: |
+          C=target/release/check.exe
+          $C gross 300000 daten/gross.dxf
+          $C zeit daten/gross.dxf | tee tempo.txt
+          $C tempo daten/gross.dxf | tee -a tempo.txt
+          $C tempo daten/gross.dxf 3840 2160 | tee -a tempo.txt
+      - name: Programm bedienen
+        run: |
+          cp third_party/ACadSharp/samples/sample_AC1032.dwg daten/
+          python -c "from PIL import Image,ImageDraw as D; i=Image.new('RGB',(2480,1754),'white'); d=D.Draw(i); [d.rectangle((300+k*9,300+k*9,2100-k*9,1300-k*9),outline='black') for k in (0,1)]; d.text((400,1400),'Scan',fill='black'); i.save('daten/scan.pdf',resolution=212)"
+          set +e
+          python tests/windows/bedienen.py target/release/LumenArch.exe target/release/check.exe daten bilder 2>&1 | tee bilder.txt
+          echo "code=${PIPESTATUS[0]}" >> $GITHUB_ENV
+      - name: Bilder ablegen
+        if: always()
+        run: |
+          mkdir -p bilder && cp tempo.txt bilder.txt bilder/ || true
+          cd bilder && git init -q -b pruefbilder && git add . 
+          git -c user.name=Pruefung -c user.email=noreply@github.com commit -qm "Bilder zu ${GITHUB_SHA:0:7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pruefbilder
+      - name: Ergebnis
+        run: test "$code" = 0

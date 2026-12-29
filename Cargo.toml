@@ -1,0 +1,23 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/gpu", "crates/check", "crates/app"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+panic = "unwind"      # eine kaputte Datei darf das Programm nicht mitreissen
+strip = true
+
+# Auch beim Entwickeln schnell genug, um grosse Pläne zu öffnen
+[profile.dev.package."*"]
+opt-level = 2
+
+# acadrust 0.7.0 mit einer Korrektur, siehe third_party/acadrust/AENDERUNGEN.md
+[patch.crates-io]
+acadrust = { path = "third_party/acadrust" }
