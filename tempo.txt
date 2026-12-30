@@ -1,0 +1,15 @@
+19.1 MB, 306000 Elemente: laden 10 ms, lesen 888 ms, aufbauen 155 ms, Verzeichnis 9 ms, Fang 0.351 ms
+19.1 MB, 306000 Elemente: laden 10 ms, lesen 785 ms, aufbauen 157 ms, Verzeichnis 9 ms, Fang 0.356 ms
+19.1 MB, 306000 Elemente: laden 10 ms, lesen 884 ms, aufbauen 153 ms, Verzeichnis 9 ms, Fang 0.349 ms
+306000 Elemente, 339000 Dreiecke und Striche, 19888 Buchstaben
+Grafik: Microsoft Basic Render Driver (Dx12, Cpu)
+lesen und aufbauen 1024 ms, aufbereiten 24 ms, hochladen und erstes Bild 377 ms
+ganzer Plan: 3 Bilder pro Sekunde (315.0 ms) bei 1920 × 1080
+4-fach: 10 Bilder pro Sekunde (102.1 ms) bei 1920 × 1080
+20-fach: 30 Bilder pro Sekunde (33.5 ms) bei 1920 × 1080
+306000 Elemente, 339000 Dreiecke und Striche, 19888 Buchstaben
+Grafik: Microsoft Basic Render Driver (Dx12, Cpu)
+lesen und aufbauen 1003 ms, aufbereiten 24 ms, hochladen und erstes Bild 430 ms
+ganzer Plan: 3 Bilder pro Sekunde (352.0 ms) bei 3840 × 2160
+4-fach: 7 Bilder pro Sekunde (150.4 ms) bei 3840 × 2160
+20-fach: 18 Bilder pro Sekunde (56.9 ms) bei 3840 × 2160

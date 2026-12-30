@@ -1,0 +1,25 @@
+Auflösung 1920 1080 → 0 Size(width=1920, height=1080)
+Fenster nach 423 ms
+ok      vier Messungen gespeichert 'factor=1\nmm=0\nunit=Auto\nlight=0\nweights=1\nm=\tDistance;1;150,5033.771830985916;4745.788732394366,4744.983098591549\nm=\tArea;1;150,7000;4950,7000;5000,529.0898716119832;150,529.0898716119832\nm=\tAngle;1;150,529.0898716119832;150,7000;4950,7000\nm=\tChain;1;0,-1000;1500,-1000;3300,-1000'
+ok      Messungen kopiert 'Beispielplan\nModell\n\n1. Distanz: 4.605 m  (Δx 4.596 m   Δy 288.8 mm   356.4°)\n2. Fläche: 31.222 m²  (Umfang 22.592 m)\n3. Winkel: 90.0°  (Schenkel 6.471 m und 4.800 m)\n4. Kette: 3.300 m  (2 Abschnitte, letzter 1.800 m)\n'
+ok      kalibriert 1.0206622870752051
+ok      DXF gespeichert 
+ok      Esc schliesst nur das Fenster 
+ok      im Scan gemessen '0;0;29713.207872178817;21014.905904134113\nfactor=1\nmm=0\nunit=Auto\nlight=1\nweights=1\nm=\tDistance;1;6462.63296154226,14599.513802158792;18454.020068038186,14599.513802158792'
+ok      DWG als DXF gespeichert 
+ok      Strg+Tab zur Startseite Lumen Arch
+ok      Strg+Tab zum ersten Reiter Beispielplan – Lumen Arch
+ok      neue Datei ohne fremde Messungen 'factor=1\nmm=0\nunit=Auto\nlight=0\nweights=1'
+ok      Drag-and-drop gezogen.dxf – Lumen Arch
+ok      ruht, wenn nichts passiert 0.0 % CPU, 640 MB Speicher
+ok      keine Netzwerkverbindung []
+ok      sauber beendet 
+Fenster nach 341 ms
+ok      kaputte Datei bleibt nicht offen Lumen Arch
+ok      lebt nach kaputter Datei 
+ok      grosser Plan ohne fremde Messungen ''
+Speicher mit grossem Plan: 542 MB
+ok      sauber beendet 
+Auflösung 3840 2160 → -2 Size(width=1920, height=1080)
+4K gibt es auf dieser Maschine nicht
+Alles in Ordnung
