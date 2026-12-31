@@ -90,4 +90,10 @@ cargo run --release -p check -- tempo plan.dxf  # Bilder pro Sekunde
 
 Ein Tag wie `v1.0` baut, prüft und veröffentlicht ein Release; der Text dazu steht in `docs/release-v1.0.md`.
 
-Lizenzen der verwendeten Bibliotheken: `LIZENZEN.txt`. Schrift: Roboto Flex (SIL Open Font License).
+## Lizenz
+
+Der eigene Code steht unter der [MIT-Lizenz](LICENSE). Davon ausgenommen sind:
+
+- `third_party/acadrust`: [MPL-2.0](third_party/acadrust/LICENSE), mit den Änderungen in [AENDERUNGEN.md](third_party/acadrust/AENDERUNGEN.md)
+- Schrift Roboto Flex: [SIL Open Font License](crates/gpu/src/RobotoFlex-OFL.txt)
+- Alle weiteren Bibliotheken: siehe [LIZENZEN.txt](LIZENZEN.txt)
